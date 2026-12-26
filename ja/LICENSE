@@ -1,0 +1,11 @@
+MLGN のライセンス
+
+このフォルダの中身すべて（ワールド、学習結果、説明、スクリプト、データパック）: CC0 1.0（パブリックドメイン）
+https://creativecommons.org/publicdomain/zero/1.0/
+作者は、法律で認められる範囲で、すべての権利を放棄します。改変・再配布は自由に行ってください。出典を書く必要はありません。
+
+学習には MNIST（Yann LeCun, Corinna Cortes, Christopher J.C. Burges）を使いました。MNIST そのものは同梱していません。
+学習に使ったライブラリ Griffith（griffith-logic）は Apache License 2.0 です。同梱していません。
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+（Minecraft の公式のものではありません。Mojang および Microsoft とは関係ありません。）

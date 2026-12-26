@@ -1,0 +1,45 @@
+"""
+    ゲートを配置するデータパックを作成。
+"""
+
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+CELL = (5, 3, 3)                  # ゲート 1 個の大きさ (x, y, z)
+TEMPLATE_ORIGIN = (-89, 36, -28)  # ゲート ID 0 のゲートのテンプレートの座標
+TEMPLATE_STEP = (0, 0, 3)         # ゲート ID が 1 増えるごとのテンプレートの座標のずれ
+STEP_ROW = (0, -3, 0)             # 行が 1 増えるごとのコピー先の座標のずれ
+STEP_COL = (0, 0, 3)              # 列が 1 増えるごとのコピー先の座標のずれ
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--table', type=Path, help='既定は result/seed{seed}_gates.csv')
+    ap.add_argument('--out', type=Path, default=Path('datapack/mlgn'))
+    args = ap.parse_args()
+
+    with (args.table or Path(f'result/seed{args.seed}_gates.csv')).open(encoding='utf-8') as f:
+        table = [tuple(int(t[k]) for k in ('layer', 'row', 'col', 'gate_id')) for t in csv.DictReader(f)]
+
+    fdir = args.out / 'data' / 'mlgn' / 'functions'
+    fdir.mkdir(parents=True, exist_ok=True)
+    (args.out / 'pack.mcmeta').write_text(
+        json.dumps({'pack': {'pack_format': 6, 'description': 'MLGN: place logic gates with /clone'}}, indent=2) + '\n',
+        encoding='utf-8', newline='\n')
+    for layer in sorted({t[0] for t in table}):
+        lines = [f'# MLGN layer {layer}: the block at the execution position = min corner of gate (row 0, col 0)']
+        for _, r, c, g in (t for t in table if t[0] == layer):
+            src0 = [o + g * s for o, s in zip(TEMPLATE_ORIGIN, TEMPLATE_STEP)]
+            src1 = [p + n - 1 for p, n in zip(src0, CELL)]
+            dst = [r * a + c * b for a, b in zip(STEP_ROW, STEP_COL)]
+            lines.append('clone {} {} {} {} {} {} '.format(*src0, *src1) + ' '.join(f'~{v}' for v in dst))
+        (fdir / f'place_layer{layer}.mcfunction').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
+        print(f'place_layer{layer}.mcfunction: {len(lines) - 1} gates')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,63 @@
+﻿MLGN 仕様
+
+■ 同梱内容
+  MLGN/                       Minecraft Java Edition 1.16.5 のワールド
+  data/README.html
+  data/spec.txt               仕様
+  data/train.py               学習スクリプト
+  data/make_gate_table.py     重み to 表 変換スクリプト
+  data/make_commands.py       表からゲート配置データパックを作成
+  data/datapack/mlgn/         データパック置き場
+  data/result/seed0.json      学習の結果
+  data/result/seed0.pt        学習で得られたモデル
+  data/result/seed0_gates.csv 表
+  LICENSE
+
+■ タスク
+  MNIST(0~9の数字の分類)。28x28のモノクロ画像で推論。
+
+■ モデルの構造
+  詳しくはREADME.html参照
+  パターン化された構造の配線からなる論理ゲートネットワーク
+  各層28x28ゲートx5層。ただし、最終層のゲートのうち4つは未使用。
+  配線パターン: 配線混雑を避けるため、各ゲートは自身と周囲八ピクセルからしか入力を受け取らない。r行、c列目のゲートの入力a, bが参照するピクセルは以下の通り(行は下方向、列は右方向が正)。
+          層 1  a (0, 0)    b (0, +1)
+          層 2  a (0, 0)    b (+1, 0)
+          層 3  a (0, -1)   b (0, +1)
+          層 4  a (+1, -1)  b (-1, +1)
+          層 5  a (-1, -1)  b (+1, +1)
+  また、XOR,XNORはサイズが大きくなるので学習時に取り除いてネットワーク内に現れないようにする。即ちゲートの種類は計14種。
+  最終層の出力は、それぞれクラス(c + 3r) mod 10に割り当てられる。各クラス78個ゲートが割り当てられ、最も1を出力したゲートが多かったクラスが予測結果となる。
+
+■ 学習
+  Griffithライブラリを使用
+  学習法: 原則 Petersen ら 2022（Deep Differentiable Logic Gate Networks）のまま。ただし、XOR, XNORを除き、配線をパターン化し、分散割り当て(README.html参照)を適用している。
+  Adam、学習率 0.01、バッチ 100、30 エポック、交差エントロピー、GroupSum の温度 2.94
+  seed: 0
+  GPU: NVIDIA GeForce RTX 4070
+  ワールドに実装しているネットワークは data/result/seed0.pt である。
+
+■ 精度
+  0.9155 (テスト画像10000枚)
+
+■ 推論時間
+  実時間(ざっくり): 12.6s
+  理論時間: 10.6s~18.4s
+
+■ 再現
+  pip install griffith-logic torchvision
+  cd data
+  python train.py --seed 0
+  python make_gate_table.py --seed 0
+
+■ マイクラにゲートを配置
+  python make_commands.py --seed 0
+  datapack/mlgn をワールドの datapacks フォルダに入れ、以下を実行
+    /execute positioned <x> <y> <z> run function mlgn:place_layer1 # (x, y, z)にlayer1を配置
+    あるいは
+    /function mlgn:place_layer1                                    # 今いる位置にlayer1を配置
+    それぞれ0行0列目のゲートの下ぐらいの位置になる。
+
+
+
+学習コード、データパック生成スクリプトはClaude Codeにより生成

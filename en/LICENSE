@@ -1,0 +1,10 @@
+MLGN License
+
+Everything in this folder (the world, the training results, the documentation, the scripts, and the data pack): CC0 1.0 (public domain)
+https://creativecommons.org/publicdomain/zero/1.0/
+To the extent permitted by law, the author waives all rights. You are free to modify and redistribute it. No attribution is required.
+
+MNIST (Yann LeCun, Corinna Cortes, Christopher J.C. Burges) was used for training. MNIST itself is not included.
+Griffith (griffith-logic), the library used for training, is licensed under the Apache License 2.0. It is not included.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
